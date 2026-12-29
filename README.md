@@ -32,10 +32,9 @@ Maintained by WindyCityJess. This project was developed with the assistance of A
 | `DesktopWatermarkRemover.xml` | Scheduled task definition |
 | `uwd3.exe` | uwd3 0.9, tried first; can find the function without Microsoft's symbols |
 | `uwd2.exe` | uwd2 1.0.0, fallback; needs Microsoft's symbols |
-| `System_Hardening_Watchdog.xml` | Task definition for a separate hardening watchdog (SYSTEM, at boot and daily 3:00 AM). Not used by this tool; its script `C:\ProgramData\Hardening\Kill_Absolute.ps1` is not in this repo |
 
-Both `.xml` files are generic: they contain no computer name, user name, or user SID, and can be
-imported on any PC with `Register-ScheduledTask -Xml (Get-Content <file> -Raw) -TaskName <name>`.
+The task definition is generic: it contains no computer name, user name, or user SID, so it can be
+imported on any PC. The installer does that for you.
 
 Installed copy: `C:\Program Files\DesktopWatermarkRemover` (readable by all users).
 Log: `%LOCALAPPDATA%\DesktopWatermarkRemover\watcher.log` (per user).
@@ -92,5 +91,10 @@ All credit for the watermark patch itself goes to their authors.
 
 Source code for both is available at the links above. Both descend from the original
 [Universal Watermark Disabler](https://github.com/pr701/universal-watermark-disabler) by Painter701.
+
+## License
+
+The scripts, task definition and documentation in this repository are released under the
+[MIT License](LICENSE). The bundled executables keep their own licenses, listed above.
 
 Removing the watermark may be against the Windows Insider Program terms; use at your own discretion.
