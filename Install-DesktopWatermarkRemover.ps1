@@ -20,6 +20,9 @@ Get-ScheduledTask -TaskName $taskName -ErrorAction Ignore | Stop-ScheduledTask
 Get-CimInstance Win32_Process -Filter "Name='pwsh.exe'" |
     Where-Object CommandLine -match 'Watch-ShellWatermark' |
     ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction Ignore }
+Get-Process uwd3, uwd2 -ErrorAction Ignore |
+    Where-Object Path -like "$dest\*" |
+    ForEach-Object { $_ | Stop-Process -Force -ErrorAction Ignore; $_.WaitForExit(5000) | Out-Null }
 
 New-Item -ItemType Directory -Force $dest | Out-Null
 Copy-Item (Join-Path $PSScriptRoot 'uwd3.exe')                 $dest -Force

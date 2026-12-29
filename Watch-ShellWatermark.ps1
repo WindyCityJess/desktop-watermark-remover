@@ -9,6 +9,7 @@ $ErrorActionPreference = 'Continue'
 $logDir = Join-Path $env:LOCALAPPDATA 'DesktopWatermarkRemover'
 $log    = Join-Path $logDir 'watcher.log'
 New-Item -ItemType Directory -Force $logDir | Out-Null
+$toolTimeoutSec = 180   # generous: the tools are slow when the CPU is saturated
 
 function Write-Log([string]$Message) {
     if ((Test-Path $log) -and (Get-Item $log).Length -gt 512KB) {
@@ -46,9 +47,21 @@ function Invoke-Patch([int]$ShellPid) {
         $name   = [IO.Path]::GetFileNameWithoutExtension($tool)
         $code   = -1
         $output = ''
+        $outFile = Join-Path $logDir "$name.out.txt"
+        $errFile = Join-Path $logDir "$name.err.txt"
         try {
-            $output = $null | & $tool 2>&1 | Out-String
-            $code   = $LASTEXITCODE
+            # Run with a time limit: a tool that hangs must not block the watcher forever.
+            $p = Start-Process -FilePath $tool -WindowStyle Hidden -PassThru `
+                    -RedirectStandardOutput $outFile -RedirectStandardError $errFile
+            $null = $p.Handle                      # keep the handle so ExitCode stays readable
+            if ($p.WaitForExit($toolTimeoutSec * 1000)) {
+                $code = $p.ExitCode
+            } else {
+                $p.Kill()
+                $p.WaitForExit()
+                $output = "TIMED OUT after $toolTimeoutSec s and was stopped. "
+            }
+            $output += (Get-Content $outFile, $errFile -Raw -ErrorAction Ignore) -join "`n"
         } catch {
             $output = "could not start: $($_.Exception.Message)"
         }
